@@ -4,7 +4,11 @@ import { env } from '../config/env.js';
 import { validate } from '../middleware/validate.js';
 import { requireAuth } from '../middleware/auth.js';
 import { loginSchema } from '../validators/auth.js';
-import { getAuthCookieOptions, signAuthToken } from '../utils/jwt.js';
+import {
+  getAuthCookieOptions,
+  getClearCookieOptions,
+  signAuthToken,
+} from '../utils/jwt.js';
 import { AppError, asyncHandler } from '../utils/errors.js';
 
 const router = Router();
@@ -47,12 +51,7 @@ router.post(
 );
 
 router.post('/logout', (_req, res) => {
-  res.clearCookie(env.COOKIE_NAME, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: env.NODE_ENV === 'production',
-    path: '/',
-  });
+  res.clearCookie(env.COOKIE_NAME, getClearCookieOptions());
   res.json({ message: 'Logged out successfully' });
 });
 

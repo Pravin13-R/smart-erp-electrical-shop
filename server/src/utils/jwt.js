@@ -17,11 +17,18 @@ export function verifyAuthToken(token) {
 }
 
 export function getAuthCookieOptions() {
+  const isProd = env.NODE_ENV === 'production';
   return {
     httpOnly: true,
-    sameSite: 'lax',
-    secure: env.NODE_ENV === 'production',
+    // Cross-origin Vercel -> Render cookies require SameSite=None + Secure in production
+    sameSite: isProd ? 'none' : 'lax',
+    secure: isProd,
     path: '/',
     maxAge: 24 * 60 * 60 * 1000, // 1 day
   };
+}
+
+export function getClearCookieOptions() {
+  const { maxAge, ...rest } = getAuthCookieOptions();
+  return rest;
 }
